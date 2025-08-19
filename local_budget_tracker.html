@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2rem;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .input-section {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 15px;
+      margin-bottom: 2rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    input, select, button {
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .stats-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .month-selector {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    th {
+      background: #f8f9fa;
+      color: #333;
+      font-weight: 600;
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:hover {
+      background: #f8f9fa;
+    }
+
+    .delete-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .delete-btn:hover {
+      background: #ff5252;
+      transform: translateY(-2px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .chart-container {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .chart-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .category-breakdown {
+      margin-top: 2rem;
+    }
+
+    .category-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .category-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+
+    .category-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .category-amount {
+      font-size: 1.2rem;
+      color: #667eea;
+      font-weight: 700;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 3rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Budget Tracker</h1>
+    
+    <div class="input-section">
+      <div class="input-grid">
+        <input type="date" id="date" />
+        <input type="text" id="desc" placeholder="Description" />
+        <input type="number" id="amount" placeholder="Amount" step="0.01" />
+        <select id="category">
+          <option value="Groceries">Groceries</option>
+          <option value="Eating Out">Eating Out</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Transportation">Transportation</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Bills">Bills</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Miscellaneous">Miscellaneous</option>
+        </select>
+      </div>
+      <button class="add-btn" onclick="addTransaction()">Add Transaction</button>
+    </div>
+
+    <div class="stats-controls">
+      <div class="month-selector">
+        <label>View Month:</label>
+        <input type="month" id="monthFilter" onchange="updateDisplay()" />
+        <button class="tab-btn" onclick="clearMonthFilter()">Show All</button>
+      </div>
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('transactions')">Transactions</button>
+        <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+        <button class="tab-btn" onclick="exportData()">📥 Export</button>
+        <button class="tab-btn" onclick="document.getElementById('importFile').click()">📤 Import</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)" />
+      </div>
+    </div>
+
+    <div id="transactions-section" class="content-section active">
+      <table id="transactions">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="analytics-section" class="content-section">
+      <div class="stats-grid" id="statsGrid"></div>
+      
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h3 class="chart-title">Spending by Category</h3>
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="chart-container">
+          <h3 class="chart-title">Monthly Spending Trend</h3>
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="category-breakdown" id="categoryBreakdown"></div>
+    </div>
+  </div>
+
+  <script>
+    // Note: This application uses browser's localStorage for data persistence
+    // In Claude.ai artifacts, localStorage is not available, so data will be stored in memory
+    // To use this in a regular browser, the localStorage lines will work normally
+    
+    let data = [];
+    let currentMonth = null;
+    let charts = {};
+
+    // Try to load data from localStorage if available
+    try {
+      const stored = localStorage.getItem('budgetTrackerData');
+      if (stored) {
+        data = JSON.parse(stored);
+      }
+    } catch (e) {
+      console.log('localStorage not available, using in-memory storage');
+    }
+
+    // Initialize
+    document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('monthFilter').value = new Date().toISOString().slice(0, 7);
+    render();
+
+    function saveData() {
+      try {
+        localStorage.setItem('budgetTrackerData', JSON.stringify(data));
+      } catch (e) {
+        console.log('Unable to save to localStorage');
+      }
+    }
+
+    function addTransaction() {
+      const dateInput = document.getElementById('date').value;
+      const desc = document.getElementById('desc').value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const category = document.getElementById('category').value;
+
+      if (!dateInput || !desc || isNaN(amount) || amount <= 0) {
+        alert('Please fill out all fields with valid values.');
+        return;
+      }
+
+      // Store the date as-is from the input to avoid timezone issues
+      data.push({ date: dateInput, desc, amount, category });
+      saveData();
+      render();
+
+      // Clear inputs
+      document.getElementById('desc').value = '';
+      document.getElementById('amount').value = '';
+    }
+
+    function deleteTransaction(index) {
+      const filtered = getFilteredData();
+      const originalIndex = data.indexOf(filtered[index]);
+      data.splice(originalIndex, 1);
+      saveData();
+      render();
+    }
+
+    function clearMonthFilter() {
+      currentMonth = null;
+      document.getElementById('monthFilter').value = '';
+      render();
+    }
+
+    function updateDisplay() {
+      currentMonth = document.getElementById('monthFilter').value;
+      render();
+    }
+
+    function getFilteredData() {
+      if (!currentMonth) return data;
+      return data.filter(t => t.date.startsWith(currentMonth));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+      
+      if (tab === 'transactions') {
+        document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+        document.getElementById('transactions-section').classList.add('active');
+      } else {
+        document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+        document.getElementById('analytics-section').classList.add('active');
+        updateCharts();
+      }
+    }
+
+    function render() {
+      const filtered = getFilteredData();
+      const tbody = document.querySelector('#transactions tbody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">No transactions found</td></tr>';
+      } else {
+        filtered.forEach((entry, i) => {
+          const row = document.createElement('tr');
+          // Parse the date string and format it without timezone conversion
+          const [year, month, day] = entry.date.split('-');
+          const displayDate = `${month}/${day}/${year}`;
+          row.innerHTML = `
+            <td>${displayDate}</td>
+            <td>${entry.desc}</td>
+            <td>${entry.amount.toFixed(2)}</td>
+            <td>${entry.category}</td>
+            <td><button class="delete-btn" onclick="deleteTransaction(${i})">Delete</button></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      updateStats();
+    }
+
+    function updateStats() {
+      const filtered = getFilteredData();
+      const statsGrid = document.getElementById('statsGrid');
+      
+      // Calculate statistics
+      const total = filtered.reduce((sum, t) => sum + t.amount, 0);
+      const count = filtered.length;
+      const average = count > 0 ? total / count : 0;
+      
+      // Get unique months
+      const months = [...new Set(data.map(t => t.date.slice(0, 7)))].length;
+      const monthlyAverage = months > 0 ? data.reduce((sum, t) => sum + t.amount, 0) / months : 0;
+
+      statsGrid.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Total Spending</div>
+          <div class="stat-value">$${total.toFixed(2)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Transactions</div>
+          <div class="stat-value">${count}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Transaction</div>
+          <div class="stat-value">$${average.toFixed(2)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Monthly Average</div>
+          <div class="stat-value">$${monthlyAverage.toFixed(2)}</div>
+        </div>
+      `;
+
+      // Update category breakdown
+      const categoryTotals = {};
+      filtered.forEach(t => {
+        categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+      });
+
+      const categoryBreakdown = document.getElementById('categoryBreakdown');
+      if (Object.keys(categoryTotals).length > 0) {
+        categoryBreakdown.innerHTML = '<h3 class="chart-title">Category Breakdown</h3>' +
+          Object.entries(categoryTotals)
+            .sort((a, b) => b[1] - a[1])
+            .map(([cat, amt]) => `
+              <div class="category-item">
+                <span class="category-name">${cat}</span>
+                <span class="category-amount">$${amt.toFixed(2)}</span>
+              </div>
+            `).join('');
+      } else {
+        categoryBreakdown.innerHTML = '';
+      }
+    }
+
+    function updateCharts() {
+      const filtered = getFilteredData();
+      
+      // Category pie chart
+      const categoryTotals = {};
+      filtered.forEach(t => {
+        categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+      });
+
+      const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+      if (charts.category) charts.category.destroy();
+      
+      charts.category = new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(categoryTotals),
+          datasets: [{
+            data: Object.values(categoryTotals),
+            backgroundColor: [
+              '#667eea', '#764ba2', '#f093fb', '#f5576c',
+              '#4facfe', '#00f2fe', '#fa709a', '#fee140'
+            ],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+
+      // Monthly trend chart
+      const monthlyTotals = {};
+      data.forEach(t => {
+        const month = t.date.slice(0, 7);
+        monthlyTotals[month] = (monthlyTotals[month] || 0) + t.amount;
+      });
+
+      const sortedMonths = Object.keys(monthlyTotals).sort();
+      const trendCtx = document.getElementById('trendChart').getContext('2d');
+      if (charts.trend) charts.trend.destroy();
+      
+      charts.trend = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: sortedMonths.map(m => {
+            const [year, month] = m.split('-');
+            return new Date(year, month - 1).toLocaleDateString('en', { month: 'short', year: '2-digit' });
+          }),
+          datasets: [{
+            label: 'Monthly Spending',
+            data: sortedMonths.map(m => monthlyTotals[m]),
+            borderColor: '#667eea',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            tension: 0.3,
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return '$' + value.toFixed(0);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function exportData() {
+      const dataToExport = {
+        version: '1.0',
+        exportDate: new Date().toISOString(),
+        transactions: data,
+        metadata: {
+          totalTransactions: data.length,
+          dateRange: data.length > 0 ? {
+            start: data.reduce((min, t) => new Date(t.date) < new Date(min.date) ? t : min, data[0]).date,
+            end: data.reduce((max, t) => new Date(t.date) > new Date(max.date) ? t : max, data[0]).date
+          } : null
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `budget-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      alert('Data exported successfully! Keep this file safe as your backup.');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          
+          // Validate the imported data
+          if (!imported.transactions || !Array.isArray(imported.transactions)) {
+            throw new Error('Invalid file format');
+          }
+
+          // Confirm before replacing data
+          const confirmMessage = data.length > 0 
+            ? `This will replace your current ${data.length} transactions with ${imported.transactions.length} transactions from the backup. Continue?`
+            : `This will import ${imported.transactions.length} transactions. Continue?`;
+          
+          if (confirm(confirmMessage)) {
+            data = imported.transactions;
+            saveData();
+            render();
+            alert('Data imported successfully!');
+          }
+        } catch (error) {
+          alert('Error importing file: ' + error.message);
+        }
+      };
+      reader.readAsText(file);
+      
+      // Reset file input
+      event.target.value = '';
+    }
+  </script>
+</body>
+</html>
